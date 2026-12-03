@@ -24,11 +24,13 @@ function getSheet_() {
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
 
-  if (sheet.getLastRow() === 0) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow === 0) {
     setHeaders_(sheet);
   } else {
-    const columnCount = Math.max(sheet.getLastColumn(), HEADERS.length);
-    const currentHeaders = sheet.getRange(1, 1, 1, columnCount).getValues()[0];
+    const lastColumn = sheet.getLastColumn();
+    const headerWidth = Math.max(lastColumn, HEADERS.length);
+    const currentHeaders = sheet.getRange(1, 1, 1, headerWidth).getValues()[0];
     const isOldSheet =
       currentHeaders[0] === 'Timestamp' &&
       currentHeaders[1] === 'Nama Lengkap' &&
@@ -36,17 +38,17 @@ function getSheet_() {
         (currentHeaders[2] === 'Total Waktu Ziyadah (Menit/Minggu) [X]' &&
           currentHeaders[3] === 'Total Halaman Lancar (Halaman/Minggu) [Y]'));
 
-    if (isOldSheet && columnCount === 4) {
+    if (isOldSheet && lastColumn === 4) {
       sheet.insertColumnsAfter(2, 2);
-      if (sheet.getLastRow() > 1) {
-        sheet.getRange(2, 3, sheet.getLastRow() - 1, 2).clearContent();
+      if (lastRow > 1) {
+        sheet.getRange(2, 3, lastRow - 1, 2).clearContent();
       }
     }
 
-    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#D1FAE5');
-    sheet.setFrozenRows(1);
-    sheet.autoResizeColumns(1, HEADERS.length);
+    const activeHeaders = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+    if (!HEADERS.every((header, index) => activeHeaders[index] === header)) {
+      setHeaders_(sheet);
+    }
   }
   return sheet;
 }
@@ -78,7 +80,7 @@ function doPost(e) {
     // Validasi sisi server
     if (!nama) throw new Error('Nama kosong');
     if (!prodi) throw new Error('Program studi kosong');
-    if (!/^(?:[1-9]|1[0-4])$/.test(semester)) throw new Error('Semester tidak valid');
+    if (!/^[1357]$/.test(semester)) throw new Error('Semester tidak valid');
     if (!isFinite(menitPerHari) || menitPerHari < 0 || menitPerHari > 1440) {
       throw new Error('Menit per hari tidak valid');
     }
@@ -94,10 +96,14 @@ function doPost(e) {
     sheet
       .getRange(row, 1, 1, 6)
       .setValues([[new Date(), nama, prodi, Number(semester), totalMenitPerMinggu, halaman]]);
-    sheet.getRange(row, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
-    sheet.getRange(row, 4).setNumberFormat('0');
-    sheet.getRange(row, 5).setNumberFormat('0');
-    sheet.getRange(row, 6).setNumberFormat('0.0#');
+    sheet.getRange(row, 1, 1, 6).setNumberFormats([[
+      'dd/MM/yyyy HH:mm:ss',
+      '@',
+      '@',
+      '0',
+      '0',
+      '0.0#',
+    ]]);
 
     return json_({ status: 'success' });
   } catch (err) {

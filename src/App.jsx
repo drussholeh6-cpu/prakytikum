@@ -116,7 +116,7 @@ function formatHalamanPerMinggu(halaman) {
   return `${value} hal/minggu`
 }
 
-function Closing({ data, onAgain }) {
+function Closing({ data }) {
   return (
     <Shell>
       <section className="panel px-6 py-8 text-center sm:px-10 sm:py-10" aria-live="polite">
@@ -159,9 +159,6 @@ function Closing({ data, onAgain }) {
         <p className="mt-6 text-sm text-mist/70">
           Wassalamu'alaikum warahmatullahi wabarakatuh.
         </p>
-        <div className="mt-6">
-          <button type="button" onClick={onAgain} className="btn-secondary">Kirim jawaban lain</button>
-        </div>
       </section>
     </Shell>
   )
@@ -242,7 +239,7 @@ export default function App() {
     return <Welcome onStart={() => { setStage('form'); goTop() }} />
 
   if (stage === 'closing')
-    return <Closing data={submitted} onAgain={() => { clearForm(); setSubmitted(null); setStage('form'); goTop() }} />
+    return <Closing data={submitted} />
 
   const loading = status === 'loading'
 
@@ -283,7 +280,7 @@ export default function App() {
           />
         </Question>
 
-        <Question number="03" id="semester" title="Semester" hint="Pilih semester saat ini." error={errors.semester}>
+        <Question number="03" id="semester" title="Semester" hint="Pilih semester 1, 3, 5, atau 7." error={errors.semester}>
           <select
             id="semester" value={values.semester}
             onChange={(e) => setField('semester', e.target.value)}
@@ -291,7 +288,7 @@ export default function App() {
             aria-invalid={!!errors.semester} aria-describedby="semester-msg" disabled={loading}
           >
             <option value="">Pilih semester</option>
-            {Array.from({ length: 14 }, (_, i) => i + 1).map((semester) => (
+            {[1, 3, 5, 7].map((semester) => (
               <option key={semester} value={semester}>Semester {semester}</option>
             ))}
           </select>
