@@ -55,12 +55,19 @@ function Welcome({ onStart }) {
         </h1>
 
         <div className="mt-5 space-y-3 text-[15px] leading-relaxed text-mist/85">
-          <p className="font-semibold text-mist">Assalamu'alaikum warahmatullahi wabarakatuh,</p>
+          <p className="font-semibold text-mist">Assalamu'alaikum warahmatullahi wabarakatuh.</p>
           <p>
-            Terima kasih sudah mau membantu praktikum <strong className="text-mist">Statistika (uji korelasi)</strong> kami.
-            Datamu akan dipakai untuk melihat apakah waktu ziyadah berhubungan dengan jumlah halaman
-            hafalan yang lancar.
+            Perkenalkan, kami <strong className="text-mist">Mukhamad Badrus Sholeh</strong> dan{' '}
+            <strong className="text-mist">Alfa Nuzulul Haq</strong> dari Program Studi Matematika.
+            Saat ini kami sedang menyusun laporan praktikum <strong className="text-mist">Statistika (Uji Korelasi)</strong>{' '}
+            dan memohon kesediaan Anda untuk meluangkan waktu sejenak guna mengisi kuesioner berikut.
           </p>
+          <p>
+            Data yang Anda berikan akan digunakan untuk menganalisis apakah <strong className="text-mist">waktu ziyadah</strong>{' '}
+            berhubungan dengan <strong className="text-mist">jumlah halaman hafalan yang lancar</strong>. Atas perhatian dan bantuannya,
+            kami ucapkan terima kasih.
+          </p>
+          <p className="font-semibold text-mist">Wassalamu'alaikum warahmatullahi wabarakatuh.</p>
         </div>
 
         <ul className="mt-6 grid gap-2 text-sm text-mist/80 sm:grid-cols-3">
