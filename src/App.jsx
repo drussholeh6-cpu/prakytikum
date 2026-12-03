@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import alpineLake from './assets/alpine-lake.jpg'
+import forestLeaves from './assets/forest-leaves.png'
 
 const SCRIPT_URL = import.meta.env.VITE_SCRIPT_URL
 const MAX_MENIT = 1440 // maksimal 24 jam per hari
 const MAX_HALAMAN = 604 // halaman mushaf standar
-const INITIAL = { nama: '', menit: '', halaman: '' }
+const INITIAL = { nama: '', prodi: '', semester: '', menit: '', halaman: '' }
 
 function validate(v) {
   const e = {}
   if (!v.nama.trim()) e.nama = 'Pertanyaan ini wajib diisi'
+  if (!v.prodi.trim()) e.prodi = 'Pertanyaan ini wajib diisi'
+  if (!v.semester) e.semester = 'Pertanyaan ini wajib diisi'
 
   if (v.menit === '') e.menit = 'Pertanyaan ini wajib diisi'
   else if (Number(v.menit) > MAX_MENIT)
@@ -21,23 +25,107 @@ function validate(v) {
   return e
 }
 
-function Shell({ children, wide = false }) {
+function SiteHeader({ theme, onToggleTheme }) {
+  const [now, setNow] = useState(() => new Date())
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const date = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  }).format(now)
+  const time = new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Jakarta',
+  }).format(now)
+
   return (
-    <main className={`retro-shell mx-auto space-y-5 px-4 py-7 sm:py-12 ${wide ? 'max-w-[760px]' : 'max-w-[680px]'}`}>
-      <header className="retro-toolbar">
-        <span className="brand-mark" aria-hidden="true">H</span>
-        <span>HAFALAN.EXE</span>
-        <span className="toolbar-tag">WEEKLY FORM</span>
-      </header>
-      {children}
-      <p className="retro-footer pt-2 text-center text-xs font-medium tracking-wide">Praktikum Statistika · Uji Korelasi</p>
-    </main>
+    <header className="site-header panel">
+      <div className="site-header-top">
+        <div className="brand-lockup">
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M19.5 4.5c-7.7.2-12.6 2.3-14 6.4-1.1 3.2 1.1 5.9 4.1 5.3 4.5-.9 7.3-6 9.9-11.7Z" />
+              <path d="M4.5 20c2.6-5.8 6.7-8.7 12.1-9.9" strokeLinecap="round" />
+            </svg>
+          </span>
+          <span className="brand-copy">
+            <span className="brand-name">Hafalan Al-Qur'an</span>
+            <span className="brand-subtitle">Praktikum Statistika</span>
+          </span>
+          <span className="version-badge">v2.4</span>
+        </div>
+
+        <div className="header-controls">
+          <div className="date-clock">
+            <time className="header-date" dateTime={now.toISOString()}>{date}</time>
+            <span className="header-time">{time} WIB</span>
+          </div>
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={`Ganti ke tema ${theme === 'light' ? 'gelap' : 'terang'}`}
+            aria-pressed={theme === 'dark'}
+          >
+            {theme === 'light' ? (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M20.1 15.4A8.4 8.4 0 018.6 3.9 8.5 8.5 0 1020.1 15.4Z" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" strokeLinecap="round" />
+              </svg>
+            )}
+            <span>{theme === 'light' ? 'Terang' : 'Gelap'}</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="site-banner">
+        <div className="banner-image">
+          <img src={alpineLake} alt="Danau di antara hutan pegunungan" />
+        </div>
+        <div className="banner-copy">
+          <p className="banner-kicker">Jurnal belajar · 7 hari terakhir</p>
+          <p className="banner-title">Ruang untuk bertumbuh bersama Al-Qur'an.</p>
+          <p className="banner-description">Catat ziyadah dan capaian hafalan dengan tenang.</p>
+        </div>
+        <img className="banner-leaves" src={forestLeaves} alt="" aria-hidden="true" />
+      </div>
+
+      <div className="site-header-bottom">
+        <span className="header-current" aria-current="page">Kuesioner</span>
+        <span className="header-context">Pengumpulan data · Praktikum uji korelasi</span>
+      </div>
+    </header>
   )
 }
 
-function Welcome({ onStart }) {
+function Shell({ children, theme, onToggleTheme, wide = false }) {
   return (
-    <Shell>
+    <div className="app-page" data-theme={theme}>
+      <main className={`app-layout mx-auto space-y-6 px-4 py-6 sm:py-10 ${wide ? 'max-w-[980px]' : 'max-w-[900px]'}`}>
+        <SiteHeader theme={theme} onToggleTheme={onToggleTheme} />
+        <div className="content-column">{children}</div>
+        <p className="site-footer pt-1 text-center text-sm">Praktikum Statistika · Uji Korelasi</p>
+      </main>
+    </div>
+  )
+}
+
+function Welcome({ onStart, theme, onToggleTheme }) {
+  return (
+    <Shell theme={theme} onToggleTheme={onToggleTheme}>
       <section className="hero-card panel px-6 py-8 sm:px-10 sm:py-10">
         <div className="flex items-start justify-between gap-5">
           <p className="font-arab text-xl text-gold" dir="rtl" lang="ar">
@@ -45,10 +133,10 @@ function Welcome({ onStart }) {
           </p>
           <span className="period-badge">7 hari terakhir</span>
         </div>
-        <p className="retro-kicker mt-7 text-gold">
+        <p className="section-kicker mt-7 text-gold">
           Kuesioner praktikum
         </p>
-        <h1 className="retro-title mt-2 text-[42px] leading-[0.95] sm:text-[54px]">
+        <h1 className="page-title mt-2 text-[32px] leading-tight sm:text-[38px]">
           Waktu ziyadah dan<br className="hidden sm:block" /> capaian hafalan
         </h1>
 
@@ -62,7 +150,7 @@ function Welcome({ onStart }) {
         </div>
 
         <ul className="mt-6 grid gap-2 text-sm text-mist/80 sm:grid-cols-3">
-          <li className="info-chip">3 pertanyaan</li>
+          <li className="info-chip">5 pertanyaan</li>
           <li className="info-chip">±1 menit</li>
           <li className="info-chip">Untuk analisis data</li>
         </ul>
@@ -85,7 +173,7 @@ function Question({ id, number, title, hint, error, children }) {
     <section className={`panel question-card px-5 py-5 sm:px-6 ${error ? 'has-error' : ''}`}>
       <div className="question-topline">
         <span className="question-index">{number}</span>
-        <span className="retro-question-label">Pertanyaan {number} / 03</span>
+        <span className="question-eyebrow">Pertanyaan {number} / 05</span>
       </div>
       <label htmlFor={id} className="block text-base font-semibold leading-snug">
         {title} <span className="text-gold">*</span>
@@ -114,9 +202,9 @@ function formatHalamanPerMinggu(halaman) {
   return `${value} hal/minggu`
 }
 
-function Closing({ data, onAgain }) {
+function Closing({ data, onAgain, theme, onToggleTheme }) {
   return (
-    <Shell>
+    <Shell theme={theme} onToggleTheme={onToggleTheme}>
       <section className="panel px-6 py-8 text-center sm:px-10 sm:py-10" aria-live="polite">
         <div className="success-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor"
@@ -125,7 +213,7 @@ function Closing({ data, onAgain }) {
           </svg>
         </div>
 
-        <h1 className="retro-title mt-5 text-4xl leading-none sm:text-5xl">
+        <h1 className="page-title mt-5 text-3xl leading-tight sm:text-4xl">
           Jazakumullahu khairan, {data?.nama.split(' ')[0]}
         </h1>
         <p className="mt-2 font-arab text-3xl text-gold" dir="rtl" lang="ar">
@@ -169,11 +257,19 @@ function Closing({ data, onAgain }) {
 
 export default function App() {
   const [stage, setStage] = useState('welcome')
+  const [theme, setTheme] = useState(() => (
+    window.localStorage.getItem('hafalan-theme') === 'dark' ? 'dark' : 'light'
+  ))
   const [values, setValues] = useState(INITIAL)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | loading | error
   const [submitted, setSubmitted] = useState(null)
 
+  useEffect(() => {
+    window.localStorage.setItem('hafalan-theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => setTheme((current) => current === 'light' ? 'dark' : 'light')
   const goTop = () => window.scrollTo({ top: 0 })
 
   const setField = (name, val) => {
@@ -206,6 +302,8 @@ export default function App() {
 
     const payload = {
       nama: values.nama.trim(),
+      prodi: values.prodi.trim(),
+      semester: values.semester,
       menit: parseInt(values.menit, 10),
       halaman: parseFloat(values.halaman),
     }
@@ -235,15 +333,15 @@ export default function App() {
   }
 
   if (stage === 'welcome')
-    return <Welcome onStart={() => { setStage('form'); goTop() }} />
+    return <Welcome theme={theme} onToggleTheme={toggleTheme} onStart={() => { setStage('form'); goTop() }} />
 
   if (stage === 'closing')
-    return <Closing data={submitted} onAgain={() => { clearForm(); setSubmitted(null); setStage('form'); goTop() }} />
+    return <Closing data={submitted} theme={theme} onToggleTheme={toggleTheme} onAgain={() => { clearForm(); setSubmitted(null); setStage('form'); goTop() }} />
 
   const loading = status === 'loading'
 
   return (
-    <Shell>
+    <Shell theme={theme} onToggleTheme={toggleTheme}>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <div className="form-header panel px-6 py-5 sm:px-7">
           <div className="flex items-center justify-between gap-4">
@@ -252,7 +350,7 @@ export default function App() {
             </p>
             <span className="period-badge">7 hari terakhir</span>
           </div>
-          <h1 className="retro-title mt-2 text-[38px] leading-[0.95] sm:text-[46px]">
+          <h1 className="page-title mt-2 text-3xl leading-tight sm:text-4xl">
             Waktu ziyadah dan capaian hafalan
           </h1>
           <p className="mt-2 text-sm text-mist/75">Masukkan rata-rata aktivitasmu dan capaian dalam satu periode.</p>
@@ -270,8 +368,31 @@ export default function App() {
           />
         </Question>
 
+        <Question number="02" id="prodi" title="Program studi" hint="Tulis program studi atau jurusanmu." error={errors.prodi}>
+          <input
+            id="prodi" type="text" value={values.prodi}
+            onChange={(e) => setField('prodi', e.target.value)} placeholder="Contoh: Pendidikan Matematika"
+            className={`form-input ${errors.prodi ? 'has-error' : ''}`}
+            aria-invalid={!!errors.prodi} aria-describedby="prodi-msg" disabled={loading}
+          />
+        </Question>
+
+        <Question number="03" id="semester" title="Semester" hint="Pilih semester saat ini." error={errors.semester}>
+          <select
+            id="semester" value={values.semester}
+            onChange={(e) => setField('semester', e.target.value)}
+            className={`form-input sm:w-1/2 ${errors.semester ? 'has-error' : ''}`}
+            aria-invalid={!!errors.semester} aria-describedby="semester-msg" disabled={loading}
+          >
+            <option value="">Pilih semester</option>
+            {Array.from({ length: 14 }, (_, i) => i + 1).map((semester) => (
+              <option key={semester} value={semester}>Semester {semester}</option>
+            ))}
+          </select>
+        </Question>
+
         <Question
-          number="02"
+          number="04"
           id="menit"
           title="Rata-rata waktu menghafal baru (ziyadah) per hari"
           hint="Masukkan dalam menit/hari. Contoh: 30 menit/hari"
@@ -287,7 +408,7 @@ export default function App() {
         </Question>
 
         <Question
-          number="03"
+          number="05"
           id="halaman"
           title="Total halaman hafalan baru yang lancar dalam seminggu"
           hint="Masukkan dalam halaman/minggu. Gunakan titik untuk desimal."

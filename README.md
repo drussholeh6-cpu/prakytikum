@@ -29,7 +29,7 @@ npm run dev
 4. **Deploy** (atau Redeploy jika variabel ditambahkan setelahnya).
 
 ## Catatan
-- Kolom di Sheet: `Timestamp | Nama Lengkap | Total Waktu Ziyadah (Menit/Minggu) [X] | Total Halaman Lancar (Halaman/Minggu) [Y]`.
+- Kolom di Sheet: `Timestamp | Nama Lengkap | Program Studi | Semester | Total Waktu Ziyadah (Menit/Minggu) [X] | Total Halaman Lancar (Halaman/Minggu) [Y]`.
 - Form meminta rata-rata menit per hari. Apps Script mengalikannya dengan 7 agar tetap satuan menit/minggu dan kompatibel dengan kiriman lama; baris lama tidak diubah.
 - X dan Y tersimpan sebagai Number, jadi bisa langsung dipakai `=CORREL(C:C; D:D)`
   (gunakan koma `,` sebagai pemisah jika locale Sheet-mu Indonesia).
