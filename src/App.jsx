@@ -143,8 +143,7 @@ function Closing({ data }) {
 
         <div className="mx-auto mt-6 max-w-md space-y-3 text-[15px] leading-relaxed text-mist/85">
           <p>
-            Permintaan pengiriman sudah dikirim dan sangat membantu praktikum ini. Periksa
-            Spreadsheet untuk memastikan datamu tercatat.
+            Permintaan pengiriman sudah dikirim dan sangat membantu praktikum ini.
           </p>
           <p>
             Semoga hafalanmu lancar, terjaga, dan penuh berkah. Semoga Allah mudahkan setiap ayat
