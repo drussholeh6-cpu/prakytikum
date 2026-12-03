@@ -23,9 +23,14 @@ function validate(v) {
 
 function Shell({ children, wide = false }) {
   return (
-    <main className={`mx-auto space-y-5 px-4 py-7 sm:py-12 ${wide ? 'max-w-[760px]' : 'max-w-[680px]'}`}>
+    <main className={`retro-shell mx-auto space-y-5 px-4 py-7 sm:py-12 ${wide ? 'max-w-[760px]' : 'max-w-[680px]'}`}>
+      <header className="retro-toolbar">
+        <span className="brand-mark" aria-hidden="true">H</span>
+        <span>HAFALAN.EXE</span>
+        <span className="toolbar-tag">WEEKLY FORM</span>
+      </header>
       {children}
-      <p className="pt-2 text-center text-xs font-medium tracking-wide text-mist/55">Praktikum Statistika · Uji Korelasi</p>
+      <p className="retro-footer pt-2 text-center text-xs font-medium tracking-wide">Praktikum Statistika · Uji Korelasi</p>
     </main>
   )
 }
@@ -40,10 +45,10 @@ function Welcome({ onStart }) {
           </p>
           <span className="period-badge">7 hari terakhir</span>
         </div>
-        <p className="mt-7 text-xs font-bold uppercase tracking-[0.16em] text-gold">
+        <p className="retro-kicker mt-7 text-gold">
           Kuesioner praktikum
         </p>
-        <h1 className="mt-2 font-display text-[32px] font-semibold leading-[1.12] sm:text-[42px]">
+        <h1 className="retro-title mt-2 text-[42px] leading-[0.95] sm:text-[54px]">
           Waktu ziyadah dan<br className="hidden sm:block" /> capaian hafalan
         </h1>
 
@@ -75,16 +80,20 @@ function Welcome({ onStart }) {
   )
 }
 
-function Question({ id, title, hint, error, children }) {
+function Question({ id, number, title, hint, error, children }) {
   return (
     <section className={`panel question-card px-5 py-5 sm:px-6 ${error ? 'has-error' : ''}`}>
+      <div className="question-topline">
+        <span className="question-index">{number}</span>
+        <span className="retro-question-label">Pertanyaan {number} / 03</span>
+      </div>
       <label htmlFor={id} className="block text-base font-semibold leading-snug">
         {title} <span className="text-gold">*</span>
       </label>
       <p className="mt-1.5 text-sm text-mist/65">{hint}</p>
       <div className="mt-4 input-row">{children}</div>
       {error && (
-        <p id={`${id}-msg`} role="alert" className="mt-3 flex items-center gap-1.5 text-sm font-medium" style={{ color: '#ffb4a8' }}>
+        <p id={`${id}-msg`} role="alert" className="form-error mt-3 flex items-center gap-1.5 text-sm font-medium">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
             <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
           </svg>
@@ -116,7 +125,7 @@ function Closing({ data, onAgain }) {
           </svg>
         </div>
 
-        <h1 className="mt-5 font-display text-3xl font-semibold">
+        <h1 className="retro-title mt-5 text-4xl leading-none sm:text-5xl">
           Jazakumullahu khairan, {data?.nama.split(' ')[0]}
         </h1>
         <p className="mt-2 font-arab text-3xl text-gold" dir="rtl" lang="ar">
@@ -243,7 +252,7 @@ export default function App() {
             </p>
             <span className="period-badge">7 hari terakhir</span>
           </div>
-          <h1 className="mt-2 font-display text-[26px] font-semibold leading-snug sm:text-[30px]">
+          <h1 className="retro-title mt-2 text-[38px] leading-[0.95] sm:text-[46px]">
             Waktu ziyadah dan capaian hafalan
           </h1>
           <p className="mt-2 text-sm text-mist/75">Masukkan rata-rata aktivitasmu dan capaian dalam satu periode.</p>
@@ -252,7 +261,7 @@ export default function App() {
           </p>
         </div>
 
-        <Question id="nama" title="Nama lengkap" hint="Tulis nama sesuai identitasmu." error={errors.nama}>
+        <Question number="01" id="nama" title="Nama lengkap" hint="Tulis nama sesuai identitasmu." error={errors.nama}>
           <input
             id="nama" type="text" autoComplete="name" value={values.nama}
             onChange={(e) => setField('nama', e.target.value)} placeholder="Jawabanmu"
@@ -262,6 +271,7 @@ export default function App() {
         </Question>
 
         <Question
+          number="02"
           id="menit"
           title="Rata-rata waktu menghafal baru (ziyadah) per hari"
           hint="Masukkan dalam menit/hari. Contoh: 30 menit/hari"
@@ -277,6 +287,7 @@ export default function App() {
         </Question>
 
         <Question
+          number="03"
           id="halaman"
           title="Total halaman hafalan baru yang lancar dalam seminggu"
           hint="Masukkan dalam halaman/minggu. Gunakan titik untuk desimal."
