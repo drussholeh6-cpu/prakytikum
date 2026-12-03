@@ -124,7 +124,10 @@ function Closing({ data, onAgain }) {
         </p>
 
         <div className="mx-auto mt-6 max-w-md space-y-3 text-[15px] leading-relaxed text-mist/85">
-          <p>Terima kasih, jawabanmu sudah kami terima dan sangat membantu praktikum ini.</p>
+          <p>
+            Permintaan pengiriman sudah dikirim dan sangat membantu praktikum ini. Periksa
+            Spreadsheet untuk memastikan datamu tercatat.
+          </p>
           <p>
             Semoga hafalanmu lancar, terjaga, dan penuh berkah. Semoga Allah mudahkan setiap ayat
             yang kamu hafal dan pertemukan kita dengan Al-Qur'an sebagai pemberi syafaat. Aamiin.

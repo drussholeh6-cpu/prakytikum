@@ -29,8 +29,8 @@ npm run dev
 4. **Deploy** (atau Redeploy jika variabel ditambahkan setelahnya).
 
 ## Catatan
-- Kolom di Sheet: `Timestamp | Nama Lengkap | Rata-rata Waktu Ziyadah (Menit/Hari) [X] | Total Halaman Lancar (Halaman/Minggu) [Y]`.
+- Kolom di Sheet: `Timestamp | Nama Lengkap | Total Waktu Ziyadah (Menit/Minggu) [X] | Total Halaman Lancar (Halaman/Minggu) [Y]`.
+- Form meminta rata-rata menit per hari. Apps Script mengalikannya dengan 7 agar tetap satuan menit/minggu dan kompatibel dengan kiriman lama; baris lama tidak diubah.
 - X dan Y tersimpan sebagai Number, jadi bisa langsung dipakai `=CORREL(C:C; D:D)`
   (gunakan koma `,` sebagai pemisah jika locale Sheet-mu Indonesia).
-- Karena memakai `mode: 'no-cors'`, browser tidak bisa membaca balasan server. Aplikasi menganggap sukses
-  bila request terkirim; kegagalan jaringan akan menampilkan pesan error.
+- Karena memakai `mode: 'no-cors'`, browser tidak bisa membaca hasil eksekusi Apps Script. Jika data tidak muncul, periksa tab **Executions** di Apps Script untuk melihat error.

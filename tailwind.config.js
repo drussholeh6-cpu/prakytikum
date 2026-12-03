@@ -4,9 +4,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        night: '#04211C',
-        gold: '#E6C45C',
-        mist: '#EDF5F2',
+        night: '#203D34',
+        gold: '#8A6D31',
+        mist: '#29483D',
       },
       fontFamily: {
         display: ['Sora', 'system-ui', 'sans-serif'],

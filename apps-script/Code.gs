@@ -9,8 +9,12 @@ const SHEET_NAME = 'Data'; // nama tab; dibuat otomatis jika belum ada
 const HEADERS = [
   'Timestamp',
   'Nama Lengkap',
-  'Rata-rata Waktu Ziyadah (Menit/Hari) [X]',
+  'Total Waktu Ziyadah (Menit/Minggu) [X]',
   'Total Halaman Lancar (Halaman/Minggu) [Y]',
+];
+const PREVIOUS_MINUTE_HEADERS = [
+  'Total Waktu Ziyadah (Menit) [X]',
+  'Rata-rata Waktu Ziyadah (Menit/Hari) [X]',
 ];
 
 function getSheet_() {
@@ -18,17 +22,31 @@ function getSheet_() {
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
 
-  // Buat header otomatis jika sheet masih kosong
   if (sheet.getLastRow() === 0) {
-    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-    sheet
-      .getRange(1, 1, 1, HEADERS.length)
-      .setFontWeight('bold')
-      .setBackground('#D1FAE5');
-    sheet.setFrozenRows(1);
-    sheet.autoResizeColumns(1, HEADERS.length);
+    setHeaders_(sheet);
+  } else {
+    const currentHeaders = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+    const isKnownSheet =
+      currentHeaders[0] === HEADERS[0] &&
+      currentHeaders[1] === HEADERS[1] &&
+      (PREVIOUS_MINUTE_HEADERS.includes(currentHeaders[2]) ||
+        currentHeaders[2] === HEADERS[2]);
+
+    if (isKnownSheet) {
+      sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    }
   }
   return sheet;
+}
+
+function setHeaders_(sheet) {
+  sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  sheet
+    .getRange(1, 1, 1, HEADERS.length)
+    .setFontWeight('bold')
+    .setBackground('#D1FAE5');
+  sheet.setFrozenRows(1);
+  sheet.autoResizeColumns(1, HEADERS.length);
 }
 
 function doPost(e) {
@@ -40,19 +58,26 @@ function doPost(e) {
     const body = JSON.parse(e.postData.contents);
 
     const nama = String(body.nama || '').trim();
-    const menit = Number(String(body.menit).replace(',', '.'));
+    const menitPerHari = Number(String(body.menit).replace(',', '.'));
     const halaman = Number(String(body.halaman).replace(',', '.'));
 
     // Validasi sisi server
     if (!nama) throw new Error('Nama kosong');
-    if (!isFinite(menit) || menit < 0) throw new Error('Menit tidak valid');
-    if (!isFinite(halaman) || halaman < 0) throw new Error('Halaman tidak valid');
+    if (!isFinite(menitPerHari) || menitPerHari < 0 || menitPerHari > 1440) {
+      throw new Error('Menit per hari tidak valid');
+    }
+    if (!isFinite(halaman) || halaman < 0 || halaman > 604) {
+      throw new Error('Halaman tidak valid');
+    }
 
     const sheet = getSheet_();
     const row = sheet.getLastRow() + 1;
+    const totalMenitPerMinggu = menitPerHari * 7;
 
-    // Tulis sebagai Number (bukan teks) + atur format angka kolom
-    sheet.getRange(row, 1, 1, 4).setValues([[new Date(), nama, menit, halaman]]);
+    // Keep the historical weekly-total column consistent with new daily inputs.
+    sheet
+      .getRange(row, 1, 1, 4)
+      .setValues([[new Date(), nama, totalMenitPerMinggu, halaman]]);
     sheet.getRange(row, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
     sheet.getRange(row, 3).setNumberFormat('0');
     sheet.getRange(row, 4).setNumberFormat('0.0#');
